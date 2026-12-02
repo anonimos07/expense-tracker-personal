@@ -27,7 +27,8 @@ class GoogleAuthController extends Controller
         try {
             $google = Socialite::driver('google')->user();
         } catch (Throwable $e) {
-            report($e);
+            logger()->error('Google OAuth exception: ' . get_class($e) . ' - ' . $e->getMessage());
+
             return $this->failure('google_failed');
         }
 
@@ -70,6 +71,8 @@ class GoogleAuthController extends Controller
 
     private function failure(string $code)
     {
+        logger()->warning('Google OAuth failed: ' . $code);
+
         return redirect($this->frontendUrl('/auth/callback?error=' . $code));
     }
 
